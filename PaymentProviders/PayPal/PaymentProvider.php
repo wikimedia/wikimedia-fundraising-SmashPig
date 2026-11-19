@@ -44,7 +44,10 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @inheritDoc
+	 * Not yet implemented for PayPal, so no keys are read.
+	 *
+	 * @param array<string, mixed> $params
+	 * @return CreatePaymentResponse
 	 */
 	public function createPayment( array $params ): CreatePaymentResponse {
 		// TODO: Implement createPayment() method.
@@ -53,7 +56,19 @@ class PaymentProvider implements
 	/**
 	 * Set the PayPal Express Checkout
 	 *
-	 * @param array $params
+	 * Setting recurring to a truthy value requests a billing agreement for
+	 * recurring payments.
+	 *
+	 * @param array{
+	 *     return_url: string,
+	 *     cancel_url: string,
+	 *     language: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     description: string,
+	 *     recurring?: bool|int|string
+	 * } $params
 	 * @return CreatePaymentSessionResponse
 	 */
 	public function createPaymentSession( array $params ): CreatePaymentSessionResponse {
@@ -78,7 +93,20 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
+	 * date is the Unix timestamp on which billing begins. frequency_unit may be
+	 * 'month' (the default) or 'year', and frequency_interval defaults to 1.
+	 *
+	 * @param array{
+	 *     gateway_session_id: string,
+	 *     date: int,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     description: string,
+	 *     email: string,
+	 *     frequency_unit?: string,
+	 *     frequency_interval?: int
+	 * } $params
 	 *
 	 * @return CreateRecurringPaymentsProfileResponse
 	 */
@@ -106,7 +134,17 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
+	 * gateway_session_id is the Express Checkout token and processor_contact_id
+	 * is the PayPal payer ID.
+	 *
+	 * @param array{
+	 *     gateway_session_id: string,
+	 *     processor_contact_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     description?: string
+	 * } $params
 	 *
 	 * @return ApprovePaymentResponse
 	 * @throws UnexpectedValueException
@@ -142,7 +180,13 @@ class PaymentProvider implements
 	 * Refunds a payment
 	 * https://developer.paypal.com/api/nvp-soap/refund-transaction-nvp/
 	 *
-	 * @param array $params Associative array with a 'gateway_txn_id' key
+	 * Omit amount for a full refund; set it for a partial refund.
+	 *
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     order_id: string,
+	 *     amount?: float|int|string
+	 * } $params
 	 * @return RefundPaymentResponse
 	 */
 	public function refundPayment( array $params ): RefundPaymentResponse {
@@ -174,7 +218,10 @@ class PaymentProvider implements
 	/**
 	 * Cancel an existing PayPal subscription
 	 *
-	 * @param array $params Associative array with a 'subscr_id' key
+	 * @param array{
+	 *     subscr_id: string,
+	 *     note?: string
+	 * } $params
 	 * @return CancelSubscriptionResponse
 	 */
 	public function cancelSubscription( array $params ): CancelSubscriptionResponse {
@@ -207,7 +254,9 @@ class PaymentProvider implements
 	 *
 	 * $params['gateway_session_id'] should match the PayPal EC Token
 	 *
-	 * @param array $params
+	 * @param array{
+	 *     gateway_session_id: string
+	 * } $params
 	 * @return PaymentProviderExtendedResponse
 	 */
 	public function getLatestPaymentStatus( array $params ): PaymentProviderExtendedResponse {
