@@ -11,6 +11,13 @@ class PaypalPaymentProvider extends PaymentProvider {
 	 */
 	private $merchantAccounts;
 
+	/**
+	 * merchant-accounts maps currency codes to Braintree merchant account IDs.
+	 *
+	 * @param array{
+	 *     'merchant-accounts'?: array<string, string>
+	 * } $options
+	 */
 	public function __construct( array $options ) {
 		parent::__construct();
 		$this->merchantAccounts = $options['merchant-accounts'] ?? null;

@@ -53,7 +53,26 @@ class VenmoPaymentProvider extends PaymentProvider {
 	/**
 	 * Make sure email exist for venmo donations
 	 *
-	 * @param array &$params
+	 * When email is empty (second shape), gateway_session_id is used to
+	 * re-fetch the donor's details and order_id is logged if that fails. On
+	 * success, email, first_name, last_name and phone are written back to
+	 * $params.
+	 *
+	 * @param array{
+	 *     email: string,
+	 *     gateway_session_id?: string,
+	 *     order_id?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     phone?: string
+	 * }|array{
+	 *     gateway_session_id: string,
+	 *     order_id: string,
+	 *     email?: string|null,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     phone?: string
+	 * } &$params
 	 * @return void
 	 */
 	public function getMissingParams( array &$params ): void {

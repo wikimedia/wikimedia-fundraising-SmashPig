@@ -65,7 +65,9 @@ class PaymentProvider implements
 	/**
 	 * If any important params can re-fetch based on session
 	 *
-	 * @param array &$params
+	 * The base implementation reads no keys; see VenmoPaymentProvider.
+	 *
+	 * @param array<string, mixed> &$params
 	 * @return void
 	 */
 	public function getMissingParams( array &$params ): void {
@@ -83,13 +85,61 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
-	 * Available params
-	 * 'payment_token' (required)
-	 * 'amount' (required)
-	 * 'order_id'
-	 * 'currency'
-	 * 'device_data'
+	 * The first shape is a one-time or initial recurring payment. Set recurring
+	 * (without installment 'recurring') to vault the payment method.
+	 *
+	 * The second shape is a Venmo payment where the donor's email was not
+	 * returned client-side: VenmoPaymentProvider::getMissingParams() uses
+	 * gateway_session_id to re-fetch email, first_name, last_name and phone.
+	 *
+	 * The third shape charges a subsequent recurring installment against a
+	 * vaulted payment method; device_data is not needed.
+	 *
+	 * @param array{
+	 *     payment_token: string,
+	 *     device_data: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     email: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     gateway_session_id?: string,
+	 *     phone?: string,
+	 *     description?: string,
+	 *     user_name?: string,
+	 *     recurring?: bool|int|string,
+	 *     installment?: string
+	 * }|array{
+	 *     payment_token: string,
+	 *     device_data: string,
+	 *     gateway_session_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     email?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     phone?: string,
+	 *     description?: string,
+	 *     user_name?: string,
+	 *     recurring?: bool|int|string,
+	 *     installment?: string
+	 * }|array{
+	 *     recurring_payment_token: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     device_data?: string,
+	 *     email?: string,
+	 *     phone?: string,
+	 *     description?: string,
+	 *     user_name?: string,
+	 *     recurring?: bool|int|string,
+	 *     installment?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 */
 	public function createPayment( array $params ): CreatePaymentResponse {
@@ -136,13 +186,11 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
-	 * Available params
-	 * 'gateway_txn_id'
-	 * 'payment_token' (required)
-	 * 'amount' (required)
-	 * 'order_id'
-	 * 'currency' ?? TODO:
+	 * Captures the full authorized amount; only the transaction ID is sent.
+	 *
+	 * @param array{
+	 *     gateway_txn_id: string
+	 * } $params
 	 * @return ApprovePaymentResponse
 	 */
 	public function approvePayment( array $params ): ApprovePaymentResponse {
@@ -160,11 +208,25 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
 	 * triggered by post Monthly Convert's decline button
 	 *
 	 * we must remove the associated payment method (aka recurring payment token) from customer
 	 * before we can delete it
+	 *
+	 * If processor_contact_id or recurring_payment_token is empty, the customer
+	 * is looked up by email and matched on order_id instead (second shape).
+	 *
+	 * @param array{
+	 *     processor_contact_id: string,
+	 *     recurring_payment_token: string,
+	 *     email?: string,
+	 *     order_id?: string
+	 * }|array{
+	 *     processor_contact_id: string|null,
+	 *     recurring_payment_token: string|null,
+	 *     email: string,
+	 *     order_id: string
+	 * } $params
 	 * @return bool
 	 */
 	public function deleteRecurringPaymentToken( array $params ): bool {
@@ -393,8 +455,15 @@ class PaymentProvider implements
 	}
 
 	/**
-	 * @param array $params
 	 * if refundTransaction, then success
+	 *
+	 * Omit amount for a full refund; set it for a partial refund.
+	 *
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     order_id: string,
+	 *     amount?: float|int|string
+	 * } $params
 	 * @return RefundPaymentResponse
 	 */
 	public function refundPayment( array $params ): RefundPaymentResponse {
