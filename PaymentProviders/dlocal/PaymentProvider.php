@@ -33,10 +33,23 @@ class PaymentProvider implements IGetLatestPaymentStatusProvider, ICancelablePay
 		$this->api = $this->providerConfiguration->object( 'api' );
 	}
 
+	/**
+	 * Not implemented in this base class, so no keys are read; see the subclasses.
+	 *
+	 * @param array<string, mixed> $params
+	 * @return CreatePaymentResponse
+	 */
 	public function createPayment( array $params ): CreatePaymentResponse {
 		// TODO: Implement createPayment() method.
 	}
 
+	/**
+	 * Not implemented in this base class, so no keys are read. CardPaymentProvider
+	 * overrides it; HostedPaymentProvider inherits this no-op.
+	 *
+	 * @param array<string, mixed> $params
+	 * @return ApprovePaymentResponse
+	 */
 	public function approvePayment( array $params ): ApprovePaymentResponse {
 		// TODO: Implement approvePayment() method.
 	}
@@ -59,7 +72,16 @@ class PaymentProvider implements IGetLatestPaymentStatusProvider, ICancelablePay
 
 	/**
 	 * Refund a payment
-	 * @param array $params
+	 *
+	 * Omit amount (or the older gross key) for a full refund. If both are set,
+	 * amount wins.
+	 *
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     amount?: float|int|string,
+	 *     gross?: float|int|string,
+	 *     currency?: string
+	 * } $params
 	 *
 	 * @return \SmashPig\PaymentProviders\Responses\RefundPaymentResponse
 	 * @throws \SmashPig\Core\ApiException
@@ -114,8 +136,34 @@ class PaymentProvider implements IGetLatestPaymentStatusProvider, ICancelablePay
 	}
 
 	/**
-	 * @param array $params
 	 * recurring charge
+	 *
+	 * The country sent to dlocal is derived from currency, so any country
+	 * passed in is replaced.
+	 *
+	 * @param array{
+	 *     recurring_payment_token: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     country?: string,
+	 *     email?: string,
+	 *     fiscal_number?: string,
+	 *     payment_submethod?: string,
+	 *     contact_id?: string,
+	 *     user_ip?: string,
+	 *     phone?: string,
+	 *     street_address?: string,
+	 *     street_number?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     description?: string,
+	 *     return_url?: string,
+	 *     notification_url?: string
+	 * } $params
 	 * @return \SmashPig\PaymentProviders\Responses\CreatePaymentResponse
 	 * @throws \SmashPig\Core\ApiException
 	 */
@@ -130,7 +178,9 @@ class PaymentProvider implements IGetLatestPaymentStatusProvider, ICancelablePay
 	}
 
 	/**
-	 * @param array $params
+	 * @param array{
+	 *     gateway_txn_id: string
+	 * } $params
 	 *
 	 * @return \SmashPig\PaymentProviders\Responses\PaymentProviderExtendedResponse
 	 * @throws \SmashPig\Core\ApiException

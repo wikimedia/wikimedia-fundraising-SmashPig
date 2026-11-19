@@ -10,7 +10,62 @@ use SmashPig\PaymentProviders\Responses\CreatePaymentResponse;
 class CardPaymentProvider extends PaymentProvider implements IPaymentProvider {
 
 	/**
-	 * @param array $params
+	 * The first shape authorizes a payment with a card token. Set recurring to
+	 * save the card, and use_3d_secure to true to force 3D Secure.
+	 *
+	 * The second shape charges a saved card and captures it immediately. The
+	 * country sent to dlocal is derived from currency.
+	 *
+	 * fiscal_number is required for AR and BR. For MX, PE, IN and ZA a placeholder
+	 * is filled in when it is empty.
+	 *
+	 * @param array{
+	 *     payment_token: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     country: string,
+	 *     order_id: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     email: string,
+	 *     fiscal_number?: string,
+	 *     recurring?: bool|int|string,
+	 *     use_3d_secure?: bool,
+	 *     payment_submethod?: string,
+	 *     contact_id?: string,
+	 *     user_ip?: string,
+	 *     phone?: string,
+	 *     street_address?: string,
+	 *     street_number?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     description?: string,
+	 *     return_url?: string,
+	 *     notification_url?: string
+	 * }|array{
+	 *     recurring_payment_token: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     country: string,
+	 *     order_id: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     email: string,
+	 *     fiscal_number?: string,
+	 *     payment_submethod?: string,
+	 *     contact_id?: string,
+	 *     user_ip?: string,
+	 *     phone?: string,
+	 *     street_address?: string,
+	 *     street_number?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     description?: string,
+	 *     return_url?: string,
+	 *     notification_url?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 */
 	public function createPayment( array $params ): CreatePaymentResponse {
@@ -36,12 +91,14 @@ class CardPaymentProvider extends PaymentProvider implements IPaymentProvider {
 	/**
 	 * Capture an authorized payment
 	 *
-	 * 'gateway_txn_id' - Required
-	 * 'amount' - optional
-	 * 'currency' - optional
-	 * 'order_id' - optional
+	 * Omit amount to capture the full authorized amount.
 	 *
-	 * @param array $params
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     amount?: float|int|string,
+	 *     currency?: string,
+	 *     order_id?: string
+	 * } $params
 	 * @return ApprovePaymentResponse
 	 */
 	public function approvePayment( array $params ): ApprovePaymentResponse {

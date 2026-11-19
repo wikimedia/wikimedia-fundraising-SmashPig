@@ -14,7 +14,51 @@ class HostedPaymentProvider extends PaymentProvider implements IPaymentProvider 
 	];
 
 	/**
-	 * @param array $params
+	 * fiscal_number is required for AR and BR. For MX, PE, IN and ZA a placeholder
+	 * is filled in when it is empty.
+	 *
+	 * Which flow is used depends on the keys set, checked in this order:
+	 * 1. payment_submethod 'pix' with recurring or recurring_payment_token: Pix
+	 *    enrollment. frequency_unit 'year' makes it yearly; otherwise it is monthly.
+	 * 2. upi_id: the UPI ID is verified, then a direct UPI collection is made.
+	 * 3. no recurring_payment_token: a redirect (hosted) payment.
+	 * 4. recurring_payment_token: a recurring charge against the saved wallet.
+	 * A truthy recurring replaces description with a fixed recurring description.
+	 *
+	 * India recurring (payment_submethod 'upi' or 'paytmwallet' with recurring)
+	 * reads inr_subscription_frequency ('ONDEMAND', the default, or 'MONTH') and
+	 * inr_subscription_months. codi_use_qr_code selects the CoDi QR code method.
+	 * BankTransferPaymentProvider fills these three in from its constructor.
+	 *
+	 * @param array{
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     country: string,
+	 *     order_id: string,
+	 *     first_name: string,
+	 *     last_name: string,
+	 *     email: string,
+	 *     fiscal_number?: string,
+	 *     payment_submethod?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_payment_token?: string,
+	 *     upi_id?: string,
+	 *     frequency_unit?: string,
+	 *     inr_subscription_frequency?: string,
+	 *     inr_subscription_months?: int,
+	 *     codi_use_qr_code?: bool,
+	 *     contact_id?: string,
+	 *     user_ip?: string,
+	 *     phone?: string,
+	 *     street_address?: string,
+	 *     street_number?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     description?: string,
+	 *     return_url?: string,
+	 *     notification_url?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 * @throws ApiException
 	 */
@@ -49,6 +93,14 @@ class HostedPaymentProvider extends PaymentProvider implements IPaymentProvider 
 		}
 	}
 
+	/**
+	 * @param array{
+	 *     payment_submethod?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_payment_token?: string
+	 * } $params
+	 * @return bool
+	 */
 	public static function isPixRecurring( array $params ): bool {
 		$submethod = $params['payment_submethod'] ?? '';
 		$isRecurring = ( !empty( $params['recurring'] ) || !empty( $params['recurring_payment_token'] ) );
