@@ -18,7 +18,28 @@ class EWalletPaymentProvider extends PaymentProvider {
 	 * Initially only Vipps is supported
 	 * https://docs.adyen.com/payment-methods/vipps/web-component
 	 *
-	 * @param array $params
+	 * payment_submethod must currently be 'vipps', with currency 'NOK'.
+	 *
+	 * @param array{
+	 *     payment_submethod: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     return_url: string,
+	 *     description?: string,
+	 *     phone?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 * @throws \SmashPig\Core\ApiException
 	 */

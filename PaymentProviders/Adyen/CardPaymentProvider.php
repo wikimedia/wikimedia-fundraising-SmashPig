@@ -13,21 +13,54 @@ class CardPaymentProvider extends PaymentProvider {
 	/**
 	 * Request authorization of a credit card payment
 	 *
-	 * @param array $params
-	 *  for a recurring installment, needs
-	 *  * 'recurring_payment_token'
-	 *  * 'order_id'
-	 *  * 'recurring'
-	 *  * 'amount'
-	 *  * 'currency'
-	 * for a payment from encrypted card details, needs
-	 *  * 'encrypted_payment_data' with subkeys from Checkout UI
-	 *  * 'order_id'
-	 *  * 'amount'
-	 *  * 'currency'
-	 * to trigger 3D Secure on a card payment (for a card that has it enabled), please set
-	 *  * 'return_url'
-	 *  * 'browser_info' with subkeys from Checkout UI
+	 * The first shape is a payment from encrypted card details, where
+	 * encrypted_payment_data and browser_info hold the subkeys sent by the
+	 * Checkout UI. To trigger 3D Secure on a card that has it enabled, set
+	 * return_url and browser_info. Set recurring to store the card for later
+	 * charges, and recurring_model to 'CardOnFile' for speculative tokenization
+	 * (the default is 'Subscription').
+	 *
+	 * The second shape charges a recurring installment against a saved token.
+	 *
+	 * @param array{
+	 *     encrypted_payment_data: array<string, mixed>,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     return_url?: string,
+	 *     browser_info?: array<string, mixed>,
+	 *     description?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_model?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * }|array{
+	 *     recurring_payment_token: string,
+	 *     processor_contact_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 */
 	public function createPayment( array $params ): CreatePaymentResponse {

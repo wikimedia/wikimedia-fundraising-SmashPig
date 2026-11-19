@@ -64,6 +64,11 @@ abstract class PaymentProvider implements
 
 	protected PaymentsInitialDatabase $paymentsInitialDatabase;
 
+	/**
+	 * @param array{
+	 *     'cache-parameters': array{'key-base': string, duration: int}
+	 * } $options
+	 */
 	public function __construct( array $options ) {
 		$this->providerConfiguration = Context::get()->getProviderConfiguration();
 		$this->api = $this->providerConfiguration->object( 'api' );
@@ -73,7 +78,18 @@ abstract class PaymentProvider implements
 	/**
 	 * Gets available payment methods
 	 *
-	 * @param array $params
+	 * Only country is required. processor_contact_id is sent as the shopper
+	 * reference so that saved payment methods are included. channel defaults
+	 * to 'Web'.
+	 *
+	 * @param array{
+	 *     country: string,
+	 *     currency?: string,
+	 *     amount?: float|int|string,
+	 *     language?: string,
+	 *     channel?: string,
+	 *     processor_contact_id?: string
+	 * } $params
 	 * @return PaymentMethodResponse
 	 */
 	public function getPaymentMethods( array $params ): PaymentMethodResponse {
@@ -110,16 +126,16 @@ abstract class PaymentProvider implements
 	/**
 	 * Get the last Adyen status from our payments_initial db table.
 	 *
-	 * $params['gateway_txn_id'] is required
-	 * $params['gateway'] is required
-	 * $params['order_id'] is required
-	 * $params['recurring_payment_token'] is optional
-	 *
 	 * Note: Adyen doesn't offer an API action to retrieve this info so
 	 * we're using the last status we saved. If no final status is set then
 	 * we return pending-poke.
 	 *
-	 * @param array $params
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     gateway: string,
+	 *     order_id: string,
+	 *     recurring_payment_token?: string
+	 * } $params
 	 * @return PaymentProviderExtendedResponse
 	 */
 	public function getLatestPaymentStatus( array $params ): PaymentProviderExtendedResponse {
@@ -232,7 +248,11 @@ abstract class PaymentProvider implements
 	 * Leaving this on the base class for now since subclasses need
 	 * an implementation and DirectDebit doesn't have one.
 	 *
-	 * @param array $params
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string
+	 * } $params
 	 * @return ApprovePaymentResponse
 	 */
 	public function approvePayment( array $params ): ApprovePaymentResponse {
@@ -266,7 +286,11 @@ abstract class PaymentProvider implements
 	 * Refunds a payment
 	 * https://docs.adyen.com/online-payments/refund
 	 *
-	 * @param array $params
+	 * @param array{
+	 *     gateway_txn_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string
+	 * } $params
 	 * @return RefundPaymentResponse
 	 */
 	public function refundPayment( array $params ): RefundPaymentResponse {

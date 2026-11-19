@@ -20,7 +20,116 @@ class BankTransferPaymentProvider extends PaymentProvider {
 	 * https://docs.adyen.com/payment-methods/online-banking-czech-republic/web-component
 	 * https://docs.adyen.com/payment-methods/blik/web-component
 	 *
-	 * @param array $params
+	 * Which flow is used depends on the keys set, checked in this order:
+	 * 1. payment_submethod 'ach' with bank account details: a new ACH direct debit.
+	 * 2. payment_submethod 'ach' with recurring_payment_token: an ACH recurring
+	 *    charge. manual_capture must be supplied, since it is read unguarded.
+	 * 3. recurring_payment_token: a SEPA direct debit recurring charge.
+	 * 4. issuer_id, or payment_submethod 'rtbt_ideal': a bank transfer through
+	 *    Checkout (iDEAL for NL, online banking for CZ, BLIK for PL).
+	 * 5. iban: a SEPA direct debit payment.
+	 * Set recurring on flows 1, 4 and 5 to store the payment method, and
+	 * recurring_model to 'CardOnFile' for speculative tokenization.
+	 *
+	 * @param array{
+	 *     payment_submethod: 'ach',
+	 *     bank_account_number: string,
+	 *     bank_account_type: string,
+	 *     bank_location_id: string,
+	 *     full_name: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     account_holder_type?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_model?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * }|array{
+	 *     payment_submethod: 'ach',
+	 *     recurring_payment_token: string,
+	 *     processor_contact_id: string,
+	 *     manual_capture: bool,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * }|array{
+	 *     recurring_payment_token: string,
+	 *     processor_contact_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     payment_submethod?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * }|array{
+	 *     country: 'NL'|'CZ'|'PL',
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     return_url: string,
+	 *     issuer_id?: string,
+	 *     payment_submethod?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_model?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string
+	 * }|array{
+	 *     iban: string,
+	 *     full_name: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     payment_submethod?: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_model?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * } $params
 	 * @return CreatePaymentResponse
 	 * @throws \SmashPig\Core\ApiException
 	 */

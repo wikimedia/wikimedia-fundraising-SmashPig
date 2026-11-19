@@ -18,6 +18,20 @@ class ApplePayPaymentProvider extends PaymentProvider {
 	private $certificatePath;
 	private $certificatePassword;
 
+	/**
+	 * The Apple Pay keys are only needed when we use our own Apple Pay
+	 * merchant certificate to create sessions; see createPaymentSession.
+	 *
+	 * @param array{
+	 *     'cache-parameters': array{'key-base': string, duration: int},
+	 *     'merchant-identifier'?: string,
+	 *     'display-name'?: string,
+	 *     'domain-name'?: string,
+	 *     'certificate-path'?: string,
+	 *     'certificate-password'?: string,
+	 *     'session-domains'?: string[]
+	 * } $options
+	 */
 	public function __construct( array $options ) {
 		parent::__construct( $options );
 		$this->merchantIdentifier = $options['merchant-identifier'] ?? null;
@@ -28,6 +42,48 @@ class ApplePayPaymentProvider extends PaymentProvider {
 		$this->sessionDomains = $options['session-domains'] ?? [];
 	}
 
+	/**
+	 * The first shape is an initial payment with an Apple Pay token. The second
+	 * charges a recurring installment against a saved token.
+	 *
+	 * @param array{
+	 *     payment_token: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     recurring?: bool|int|string,
+	 *     recurring_model?: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * }|array{
+	 *     recurring_payment_token: string,
+	 *     processor_contact_id: string,
+	 *     amount: float|int|string,
+	 *     currency: string,
+	 *     order_id: string,
+	 *     email?: string,
+	 *     user_ip?: string,
+	 *     full_name?: string,
+	 *     first_name?: string,
+	 *     last_name?: string,
+	 *     street_address?: string,
+	 *     supplemental_address_1?: string,
+	 *     city?: string,
+	 *     state_province?: string,
+	 *     postal_code?: string,
+	 *     country?: string
+	 * } $params
+	 * @return CreatePaymentResponse
+	 */
 	public function createPayment( array $params ): CreatePaymentResponse {
 		if ( !empty( $params['recurring_payment_token'] ) && !empty( $params['processor_contact_id'] ) ) {
 			return $this->createRecurringPaymentWithShopperReference( $params );
@@ -68,6 +124,21 @@ class ApplePayPaymentProvider extends PaymentProvider {
 		throw new \BadMethodCallException( 'Unexpected getPaymentDetails call for Apple Pay.' );
 	}
 
+	/**
+	 * Any of the optional keys that are missing are filled in from the
+	 * constructor options. validation_url must be on one of the configured
+	 * session-domains.
+	 *
+	 * @param array{
+	 *     validation_url: string,
+	 *     merchant_identifier?: string,
+	 *     display_name?: string,
+	 *     domain_name?: string,
+	 *     certificate_path?: string,
+	 *     certificate_password?: string
+	 * } $params
+	 * @return array The session array from Apple, to be passed verbatim to the client
+	 */
 	public function createPaymentSession( array $params ): array {
 		$params += [
 			'merchant_identifier' => $this->merchantIdentifier,
