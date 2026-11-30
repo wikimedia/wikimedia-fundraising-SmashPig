@@ -196,7 +196,7 @@ abstract class PaymentProvider implements
 			if ( isset( $storedMethod['variant'] ) ) {
 				try {
 					[ $method, $submethod ] = ReferenceData::decodePaymentMethod(
-						$storedMethod['variant'], $storedMethod['paymentMethodVariant'] ?? false
+						$storedMethod['variant'], $storedMethod['paymentMethodVariant'] ?? null
 					);
 					$paymentDetailsObject
 						->setPaymentMethod( $method )
@@ -513,7 +513,7 @@ abstract class PaymentProvider implements
 		}
 		if ( isset( $additionalData['paymentMethod'] ) ) {
 			[ $method, $submethod ] = ReferenceData::decodePaymentMethod(
-				$additionalData['paymentMethod'], $additionalData['paymentMethodVariant']
+				$additionalData['paymentMethod'], $additionalData['paymentMethodVariant'] ?? null
 			);
 			$response->setPaymentSubmethod( $submethod )->setPaymentMethod( $method );
 		}
