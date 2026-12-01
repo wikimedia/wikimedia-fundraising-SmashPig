@@ -104,6 +104,11 @@ class ChariotObjectMetadata {
 	private const DONATION_FIELDS = [
 		'id' => [ 'status' => self::STATUS_USED ],
 		'created_at' => [ 'status' => self::STATUS_USED ],
+		'effective_date' => [
+			'status' => self::STATUS_USED,
+			'sample' => '2026-11-24T00:00:00Z',
+			'note' => 'Donation date - expected from Dec 2026, deposit created_at is the fallback for older files',
+		],
 		'updated_at' => [],
 		'currency' => [ 'status' => self::STATUS_USED ],
 		'amount_gross' => [
