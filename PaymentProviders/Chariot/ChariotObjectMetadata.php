@@ -87,6 +87,13 @@ class ChariotObjectMetadata {
 		'transfer.check_deposit.submitted_at' => [],
 		'transfer.check_deposit.status' => [],
 		'transfer.type' => [],
+		'transfer.bank_created_at' => [ 'sample' => '2026-12-01T01:20:56Z' ],
+		'transfer.inbound_ach_transfer.payment_related_info' => [
+			'sample' => 'REF*TN*AB12CD34EF*Donation from Example Causes.benevity.org - AB12CD34EF',
+		],
+		'deposit_address_id' => [ 'sample' => 'deposit_address_abc123' ],
+		'donation_count' => [ 'sample' => '39' ],
+		'source_id' => [ 'sample' => 'source_abc123' ],
 	];
 
 	/**
@@ -271,6 +278,36 @@ class ChariotObjectMetadata {
 		'platform.metadata.Pass-through Agent' => [
 			'sample' => 'Giving Charity',
 			'note' => 'CyberGrant field - same as in the corporate_match.program_name field',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.Disbursement Date' => [
+			'sample' => '2026-11-25T00:00:00Z',
+			'note' => 'Benevity',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.Donation Type' => [
+			'sample' => 'User Donation',
+			'note' => 'Benevity',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.Project ID' => [
+			'sample' => 'AB12CD34EF',
+			'note' => 'Benevity',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.Project Name' => [
+			'sample' => 'Wikimedia Foundation',
+			'note' => 'Benevity',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.CG Request ID' => [
+			'sample' => '123456789',
+			'note' => 'CyberGrants',
+			'status' => self::STATUS_IGNORED,
+		],
+		'platform.metadata.Program Name' => [
+			'sample' => 'Credit Card Donation',
+			'note' => 'CyberGrants',
 			'status' => self::STATUS_IGNORED,
 		],
 		'properties.Campaign' => [],
