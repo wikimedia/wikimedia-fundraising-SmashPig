@@ -607,5 +607,19 @@ abstract class PaymentProvider implements
 				$response->setSuspectedFraud( true );
 			}
 		}
+		if ( isset( $rawResponse['additionalData']['refusalCodeRaw'] ) ) {
+			if ( in_array( $rawResponse['additionalData']['refusalCodeRaw'], [
+				'07', # Pickup Card, Special Condition
+				'34', # Suspected Fraud, Retain Card
+				'41', # Card reported lost
+				'43', # Card reported stolen
+				'59', # Suspected Fraud
+				'63', # Security violation
+				'67', # Capture Card (Often tied to suspected counterfeit cards)
+				'83', # Fraud (Card absent)
+			] ) ) {
+				$response->setSuspectedFraud( true );
+			}
+		}
 	}
 }
