@@ -285,7 +285,6 @@ abstract class AdyenAudit implements AuditParser {
 	/**
 	 * Skip lines where we do not want to process
 	 * eg Gravy transactions coming in on the adyen audit
-	 *
 	 */
 	protected function isOrchestratorMerchantReference( array $row ): bool {
 		$merchantReference = $row[$this->merchantReference];

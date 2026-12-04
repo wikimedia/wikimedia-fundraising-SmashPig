@@ -135,7 +135,6 @@ class Api {
 	}
 
 	/**
-	 *
 	 * @param array $input
 	 * @return array
 	 */
@@ -212,7 +211,6 @@ class Api {
 	}
 
 	/**
-	 *
 	 * @param array $input
 	 * @return array
 	 */
