@@ -89,7 +89,7 @@ class AdyenSettlementDetailReport extends AdyenAudit {
 		}
 		$reference = str_replace( ' ', '-', $row['Modification Reference'] ?: ( $row['Type'] . '-' . $row['Booking Date'] ) );
 
-		if ( $type === 'misccosts' || $type === 'depositcorrection' || $type === 'manualcorrected' ) {
+		if ( in_array( $type, [ 'misccosts', 'depositcorrection', 'manualcorrected', 'reserveadjustment' ], true ) ) {
 			$reference .= '-' . $amount;
 		}
 		$prefix = in_array( $type, $this->adjustmentTypes, true ) ? 'adjustment-' . $row['Batch Number'] . '-' : 'fee-';
@@ -97,7 +97,7 @@ class AdyenSettlementDetailReport extends AdyenAudit {
 			'settled_date' => UtcDate::getUtcTimestamp( $row[$this->date], $row['TimeZone'] ),
 			'date' => UtcDate::getUtcTimestamp( $row[$this->date], $row['TimeZone'] ),
 			'gateway' => 'adyen',
-			'type' => in_array( $type, [ 'depositcorrection', 'manualcorrected' ], true ) ? 'adjustment' : 'fee',
+			'type' => in_array( $type, [ 'depositcorrection', 'manualcorrected', 'reserveadjustment' ], true ) ? 'adjustment' : 'fee',
 			'gateway_txn_id' => $prefix . $reference,
 			'invoice_id' => $row['Merchant Reference'],
 			'settlement_batch_reference' => $row['Batch Number'] ?? null,

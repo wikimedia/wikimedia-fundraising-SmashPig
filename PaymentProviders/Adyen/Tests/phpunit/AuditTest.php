@@ -421,6 +421,23 @@ class AuditTest extends BaseSmashPigUnitTestCase {
 	}
 
 	/**
+	 * ReserveAdjustment rows are booked as adjustments or the batch total won't match the payout.
+	 */
+	public function testProcessSettlementDetailReserveAdjustment(): void {
+		$output = ( new AdyenSettlementDetailReport() )->parseFile( __DIR__ . '/../Data/settlement_detail_report_reserve_adjustment.csv' );
+		$this->assertCount( 2, $output );
+		$this->assertSame( 'adjustment', $output[0]['type'] );
+		$this->assertSame( 'adjustment-1346-ReserveAdjustment-256.75', $output[0]['gateway_txn_id'] );
+		$this->assertSame( 'EUR', $output[0]['settled_currency'] );
+		$this->assertSame( '256.75', $output[0]['settled_net_amount'] );
+		$this->assertSame( 'adjustment', $output[1]['type'] );
+		$this->assertSame( 'adjustment-1346-ReserveAdjustment--312.91', $output[1]['gateway_txn_id'] );
+		$this->assertSame( 'USD', $output[1]['settled_currency'] );
+		$this->assertSame( '-312.91', $output[1]['settled_net_amount'] );
+		$this->assertSame( '1346', $output[1]['settlement_batch_reference'] );
+	}
+
+	/**
 	 * ManualCorrected rows represent Adyen manually correcting a deposit (e.g. reversing
 	 * an erroneous bank-side refund) and are always paired with an offsetting MerchantPayout.
 	 * They must be booked as an adjustment (T438105) rather than ignored, or the batch total

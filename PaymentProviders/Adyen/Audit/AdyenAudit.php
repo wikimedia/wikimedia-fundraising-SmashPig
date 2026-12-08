@@ -27,7 +27,6 @@ abstract class AdyenAudit implements AuditParser {
 		'settlecost',
 		'paidout',
 		'paidoutreversed',
-		'reserveadjustment',
 		// payments accounting report ignored types
 		'received',
 		'authorised',
@@ -116,7 +115,7 @@ abstract class AdyenAudit implements AuditParser {
 		$row = array_combine( $this->columnHeaders, $line );
 		$type = strtolower( $row[$this->type] );
 		$this->feeTypes = [ 'fee', 'invoicededuction', 'misccosts', 'paymentcost' ];
-		$this->adjustmentTypes = [ 'balancetransfer', 'depositcorrection', 'manualcorrected' ];
+		$this->adjustmentTypes = [ 'balancetransfer', 'depositcorrection', 'manualcorrected', 'reserveadjustment' ];
 		if ( in_array( $type, $this->feeTypes, true ) || in_array( $type, $this->adjustmentTypes, true ) ) {
 			$this->fileData[] = $this->getAccountLevelTransaction( $row, $rowNumber );
 			return;
