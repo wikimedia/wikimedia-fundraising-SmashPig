@@ -36,7 +36,9 @@ class AdyenSettlementDetailReport extends AdyenAudit {
 		if ( $msg['type'] === 'donation' ) {
 			// Not adding to (e.g) chargeback_reversal for now as not really an auth/capture scenario.
 			$msg['modification_reference'] = $row['Modification Reference'];
-			$msg['capture_id'] = $row['Modification Reference'];
+			if ( !$this->isUnreliableCaptureId( $row, $row['Modification Reference'] ) ) {
+				$msg['capture_id'] = $row['Modification Reference'];
+			}
 			$msg['auth_id'] = $row['Psp Reference'];
 		}
 

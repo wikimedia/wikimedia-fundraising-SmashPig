@@ -553,6 +553,20 @@ class AuditTest extends BaseSmashPigUnitTestCase {
 		$this->assertEquals( $expected, $actual, 'Did not parse donation correctly' );
 	}
 
+	/**
+	 * For nyce a modification reference matching the Psp Reference is not sent as capture_id.
+	 * @see https://phabricator.wikimedia.org/T446931
+	 */
+	public function testProcessPaymentsAccountingNoSeparateCapture(): void {
+		$output = ( new AdyenPaymentsAccountingReport() )->parseFile( __DIR__ . '/../Data/payments_accounting_report_no_capture.csv' );
+		$this->assertCount( 2, $output );
+		$this->assertArrayNotHasKey( 'capture_id', $output[0] );
+		$this->assertEquals( 'V84KBANANA7DG969', $output[0]['backend_processor_txn_id'] );
+		$this->assertEquals( 'V84KBANANA7DG969', $output[0]['modification_reference'] );
+		// Other methods (eg. SEPA) still send it.
+		$this->assertEquals( 'C5GVBANANA7DG969', $output[1]['capture_id'] );
+	}
+
 	public function testProcessPaymentsAccountingChargeback() {
 		$processor = new AdyenPaymentsAccountingReport();
 		$output = $processor->parseFile( __DIR__ . '/../Data/payments_accounting_report_chargeback.csv' );

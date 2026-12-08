@@ -73,6 +73,14 @@ abstract class AdyenAudit implements AuditParser {
 	 */
 	protected array $adjustmentTypes;
 
+	/**
+	 * For nyce a modification reference matching the Psp Reference is not a reliable capture ID.
+	 */
+	protected function isUnreliableCaptureId( array $row, string $modificationReference ): bool {
+		return $modificationReference === $row['Psp Reference']
+			&& in_array( $row['Payment Method'], [ 'nyce', 'nyce_applepay' ], true );
+	}
+
 	abstract protected function parseDonation( array $row, array $msg );
 
 	abstract protected function parseRefund( array $row, array $msg );
