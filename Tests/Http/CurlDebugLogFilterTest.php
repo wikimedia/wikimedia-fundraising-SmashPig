@@ -56,6 +56,17 @@ class CurlDebugLogFilterTest extends BaseSmashPigUnitTestCase {
 		);
 	}
 
+	public function testHttp2HeaderListingIsRedacted(): void {
+		$this->assertSame(
+			"* [HTTP/2] [1] [x-api-key: [redacted]\n" .
+			"* [HTTP/2] [1] [content-type: application/json]",
+			CurlDebugLogFilter::redactSensitiveHeaders(
+				"* [HTTP/2] [1] [x-api-key: AQEsecretAdyenKey]\n" .
+				"* [HTTP/2] [1] [content-type: application/json]"
+			)
+		);
+	}
+
 	public function testHeaderNameInsideAnotherHeaderIsNotTouched(): void {
 		$data = 'X-Not-Authorization: keep-me';
 		$this->assertSame( $data, CurlDebugLogFilter::redactSensitiveHeaders( $data ) );

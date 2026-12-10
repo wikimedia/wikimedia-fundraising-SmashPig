@@ -50,7 +50,9 @@ class CurlDebugLogFilter extends \php_user_filter {
 
 	/**
 	 * Replace the values of credential headers, e.g. 'x-API-key: abc' becomes
-	 * 'x-API-key: [redacted]'. Matches with or without cURL's '> ' prefix.
+	 * 'x-API-key: [redacted]'. Matches with or without cURL's '> ' prefix,
+	 * and in the '* [HTTP/2] [1] [x-api-key: abc]' form cURL uses to list
+	 * HTTP/2 and HTTP/3 request headers.
 	 * @param string $data
 	 * @return string
 	 */
@@ -60,7 +62,7 @@ class CurlDebugLogFilter extends \php_user_filter {
 			self::SENSITIVE_HEADERS
 		) );
 		return preg_replace(
-			'/^((?:> )?(?:' . $names . ')[ \t]*:)[^\r\n]*/im',
+			'/^((?:> |\* \[HTTP\/[23]\] \[\d+\] \[)?(?:' . $names . ')[ \t]*:)[^\r\n]*/im',
 			'$1 [redacted]',
 			$data
 		) ?? $data;
