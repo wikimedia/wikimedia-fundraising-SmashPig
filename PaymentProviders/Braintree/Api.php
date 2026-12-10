@@ -184,10 +184,7 @@ class Api {
 			$query = $this->getQuery( 'DeletePaymentMethodFromVault' );
 			$variables = [ "input" => [
 				"clientMutationId" => $paymentTxnId,
-				"paymentMethodId" => $paymentTxnId,
-				"fraudRelated" => false,
-				"deleteRelatedPaymentMethods" => false,
-				"initiatedBy" => "MERCHANT"
+				"paymentMethodId" => $paymentTxnId
 			] ];
 			return $this->makeApiCall( $query, $variables );
 		} );
