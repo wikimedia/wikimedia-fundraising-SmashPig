@@ -187,11 +187,9 @@ class PaymentProvider implements
 		// before delete customer from vault, make sure no recurring token associated otherwise this deletion will be failed
 		$deletePaymentVaultRawData = $this->api->deletePaymentMethodFromVault( $paymentTxnId );
 		if ( $deletePaymentVaultRawData['data']['deletePaymentMethodFromVault']['clientMutationId'] === $paymentTxnId ) {
-			// get the token delete successfully, ready to delete customer from vault
-			$deleteCustomerRawData = $this->api->deleteCustomer( $customerId );
-			if ( $deleteCustomerRawData['data']['deleteCustomer']['clientMutationId'] === $customerId ) {
-				return true;
-			}
+			// Attempt to delete the customer record as well, but don't fail if we can't
+			$this->api->deleteCustomer( $customerId );
+			return true;
 		}
 		return false;
 	}
