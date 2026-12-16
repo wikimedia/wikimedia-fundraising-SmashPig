@@ -43,6 +43,21 @@ class Base62Helper {
 		return self::isRfc4122Variant( $bytes ) && self::isVersion4or8( $bytes );
 	}
 
+	/**
+	 * Does this Base62 string decode to a v4/v8 UUID (allowing the same
+	 * repair as toUuid())? FALSE, not an exception, for non-Base62 input.
+	 */
+	public static function isUuid( string $s ): bool {
+		if ( !preg_match( '/^[0-9A-Za-z]+$/', $s ) ) {
+			return false;
+		}
+		if ( self::isValidHexUuid( str_pad( self::toHex( $s ), 32, '0', STR_PAD_LEFT ) ) ) {
+			return true;
+		}
+		$repaired = self::dropFirstNonZeroDigit( $s );
+		return $repaired !== null && self::isValidHexUuid( str_pad( self::toHex( $repaired ), 32, '0', STR_PAD_LEFT ) );
+	}
+
 	private const BASE62_UUID_LENGTH = 22;
 
 	/**

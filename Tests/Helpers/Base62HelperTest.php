@@ -42,6 +42,25 @@ class Base62HelperTest extends BaseSmashPigUnitTestCase {
 	}
 
 	/**
+	 * @dataProvider isUuidExamples
+	 */
+	public function testIsUuid( string $s, bool $expected ) {
+		$this->assertSame( $expected, Base62Helper::isUuid( $s ) );
+	}
+
+	public function isUuidExamples(): array {
+		return [
+			'valid' => [ '1w24hGOdCSFLtsgBQr2jKh', true ],
+			'valid with leading zero' => [ '01RUCLM3L6AGhD98pXAJby', true ],
+			'valid after repair' => [ '023USwAsLMPy3bndZ4ksO', true ],
+			'dashes (manual Adyen reference)' => [ 'RECURRING-TEST-8353', false ],
+			'contribution tracking style' => [ '191638898.1', false ],
+			'alphanumeric but too short for a UUID' => [ 'tEsTiD1234', false ],
+			'empty string' => [ '', false ],
+		];
+	}
+
+	/**
 	 * @dataProvider hexUuidExamples
 	 */
 	public function testIsValidHexUuid( string $hex, bool $expected ) {

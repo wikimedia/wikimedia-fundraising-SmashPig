@@ -2,6 +2,7 @@
 
 use OutOfBoundsException;
 use SmashPig\Core\DataFiles\AuditParser;
+use SmashPig\Core\Helpers\Base62Helper;
 use SmashPig\Core\Logging\Logger;
 use SmashPig\Core\NormalizationException;
 use SmashPig\Core\UtcDate;
@@ -220,7 +221,7 @@ abstract class AdyenAudit implements AuditParser {
 			// This would be unexpected for gravy transactions....
 			return null;
 		}
-		return \SmashPig\Core\Helpers\Base62Helper::toUuid( $reference );
+		return Base62Helper::toUuid( $reference );
 	}
 
 	protected function getGatewayTransactionId( array $row ): ?string {
@@ -295,8 +296,9 @@ abstract class AdyenAudit implements AuditParser {
 	 */
 	protected function isOrchestratorMerchantReference( array $row ): bool {
 		$merchantReference = $row[$this->merchantReference];
-		// ignore gravy transactions, they have no period and contain letters
-		return ( !strpos( $merchantReference, '.' ) && !is_numeric( $merchantReference ) );
+		// Gravy references are Base62-encoded UUIDs. Anything else (e.g. a
+		// manual 'RECURRING-TEST-8353' charge) is treated as plain Adyen.
+		return !is_numeric( $merchantReference ) && Base62Helper::isUuid( $merchantReference );
 	}
 
 	protected function getAccountLevelTransaction( array $row, int $rowNumber ): ?array {
